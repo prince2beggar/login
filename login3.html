@@ -3,38 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Huddle Login (Login 3)</title>
+    <title>3D Social Mascots Dynamic Login (Login 3)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden; /* Strict: Never scroll vertically on desktop */
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: #0b0f19;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-            background-color: #0b0f19;
-            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
         }
 
         /* Top Page Navigation Switcher */
         .top-switcher {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+            gap: 8px;
+            margin-bottom: 8px;
             background: rgba(30, 41, 59, 0.85);
-            padding: 6px 14px;
+            padding: 4px 12px;
             border-radius: 9999px;
             border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 13px;
+            font-size: 11px;
             z-index: 50;
             backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
 
         .top-switcher a {
             color: #94a3b8;
             text-decoration: none;
-            padding: 6px 14px;
+            padding: 4px 10px;
             border-radius: 9999px;
             transition: all 0.2s;
             font-weight: 500;
@@ -49,159 +61,172 @@
             background: #6366f1;
             color: #ffffff;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
         }
 
-        /* Monster Huddle Stage */
+        /* 3D Mascot Stage */
         .stage-box {
-            background-color: #EFF1F7;
+            background: radial-gradient(circle at 50% 36%, #FFFFFF 0%, #F1F4FA 65%, #E2EAF8 100%);
             position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-        }
-
-        .huddle-container {
-            position: relative;
-            width: 270px;
-            height: 190px;
-            perspective: 800px;
-            transform-origin: bottom center;
-            transition: transform 0.3s ease;
-        }
-
-        /* Individual Monsters */
-        .monster {
-            position: absolute;
-            bottom: 0;
-            transition: all 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
             user-select: none;
+            perspective: 1200px;
         }
 
-        /* 1. Purple Monster (Back Center-Left) */
-        .monster-purple {
-            left: 48px;
-            width: 86px;
-            height: 138px;
+        /* 3D Interactive Mascot Container */
+        .mascot-3d-card {
+            position: relative;
+            width: 95%;
+            max-width: 380px;
+            aspect-ratio: 3 / 2;
+            transform-style: preserve-3d;
+            transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1);
+            border-radius: 20px;
+        }
+
+        /* Living Organic Breathing Motion */
+        @keyframes livingBreathe {
+            0%, 100% {
+                transform: scale(1) translateY(0);
+            }
+            50% {
+                transform: scale(1.018, 0.985) translateY(-3px);
+            }
+        }
+
+        .breathe-motion {
+            animation: livingBreathe 3.8s ease-in-out infinite;
+        }
+
+        /* Dynamic Pose Layers (All 100% Authentic 3D Renders from Model Sheet) */
+        .pose-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 20px;
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            filter: drop-shadow(0 14px 22px rgba(30, 41, 59, 0.14));
+        }
+
+        .pose-layer.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* Dynamic Specular Light Sheen */
+        .light-sheen {
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            transition: background 0.1s ease;
             z-index: 10;
         }
 
-        .flip-wrapper {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .flip-face {
+        /* Floating Interactive Social Speech Bubbles */
+        .speech-bubble-hotspot {
             position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .flip-front {
-            background: #5A44F2;
-            overflow: hidden;
-        }
-
-        /* Top Highlight strip on purple */
-        .flip-front::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 10px;
-            background: #7D6BFA;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .flip-back {
-            background: #4B37D4;
-            transform: rotateY(180deg);
-            border-radius: 8px 8px 0 0;
-        }
-
-        .flip-back::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 10px;
-            background: #604AE8;
-            border-radius: 8px 8px 0 0;
-        }
-
-        /* 2. Dark Monster (Middle Right) */
-        .monster-dark {
-            left: 116px;
-            width: 58px;
-            height: 105px;
-            z-index: 15;
-            background: #181926;
-            border-radius: 18px 18px 0 0;
-        }
-
-        /* 3. Orange Monster (Front Left Dome) */
-        .monster-orange {
-            left: 0px;
-            width: 152px;
-            height: 84px;
-            z-index: 25;
-            background: #FA6432;
-            border-radius: 84px 84px 0 0;
-        }
-
-        /* 4. Yellow Monster (Front Right Arch) */
-        .monster-yellow {
-            left: 158px;
-            width: 72px;
-            height: 82px;
+            border-radius: 50%;
+            cursor: pointer;
             z-index: 20;
-            background: #FBBF24;
-            border-radius: 36px 36px 0 0;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* Eyes & Pupils */
-        .pupil {
-            transition: transform 0.12s ease-out;
+        .speech-bubble-hotspot:hover {
+            transform: scale(1.2) translateY(-4px) !important;
         }
 
-        /* Shy State Modifiers (Triggered on password focus) */
-        .stage-box.shy .flip-wrapper {
-            transform: rotateY(180deg); /* Purple turns around */
+        @keyframes bubbleBob1 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes bubbleBob2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes bubbleBob3 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+        .bubble-float-1 { animation: bubbleBob1 3.2s ease-in-out infinite; }
+        .bubble-float-2 { animation: bubbleBob2 2.8s ease-in-out infinite 0.4s; }
+        .bubble-float-3 { animation: bubbleBob3 3.5s ease-in-out infinite 0.8s; }
+
+        /* Privacy Badge when Backs are Turned */
+        .privacy-badge {
+            position: absolute;
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%) translateY(25px) scale(0.9);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 5px 14px;
+            border-radius: 9999px;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #4338ca;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            z-index: 30;
+            pointer-events: none;
         }
 
-        .stage-box.shy .monster-dark {
-            transform: translateY(32px) rotate(-8deg); /* Dark hides down */
-            opacity: 0.85;
+        .privacy-badge.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0px) scale(1);
         }
 
-        .stage-box.shy .monster-orange {
-            transform: translateY(18px) scale(0.96, 0.85); /* Orange squishes down */
+        /* Interactive Model Sheet Toolbar */
+        .pose-btn {
+            font-size: 10px;
+            padding: 3px 7px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
-        .stage-box.shy .monster-yellow {
-            transform: translateY(28px) rotate(6deg); /* Yellow dips down */
-            opacity: 0.88;
+        .pose-btn:hover {
+            background: #ffffff;
+            color: #4f46e5;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.15);
         }
 
-        /* Responsive scaling */
-        @media (max-width: 767px) {
-            .huddle-container {
-                transform: scale(0.85);
-            }
+        .pose-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
         }
 
-        @media (max-width: 480px) {
-            .huddle-container {
-                transform: scale(0.75);
-            }
+        /* Social Quick Login Pills */
+        .social-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: #ffffff;
+        }
+
+        .social-pill:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
         }
 
         .input-field {
@@ -209,146 +234,179 @@
         }
 
         .input-field:focus {
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
             border-color: #6366f1;
+        }
+
+        /* Shake animation for errors */
+        @keyframes shakeCard {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .error-shake {
+            animation: shakeCard 0.45s ease-in-out;
+        }
+
+        @media (max-width: 767px) {
+            html, body {
+                overflow-y: auto;
+                height: auto;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-3 md:p-6">
+<body>
 
     <!-- Top Navigation Switcher -->
     <div class="top-switcher">
         <a href="/login">👈 Login 1</a>
         <a href="/login2">✨ Login 2</a>
-        <a href="/login3" class="active">👾 Login 3 (Huddle Monsters)</a>
+        <a href="/login3" class="active">🐮 Login 3 (3D Living Mascots)</a>
     </div>
 
-    <!-- Main Card Container -->
-    <div class="bg-white rounded-3xl md:rounded-[2rem] shadow-2xl flex flex-col md:flex-row w-full max-w-[880px] overflow-hidden border border-slate-100">
+    <!-- Main Card Container: Exactly 520px fixed height, 100% screen fit, ZERO SCROLLBAR -->
+    <div class="bg-white rounded-2xl md:rounded-[1.5rem] shadow-2xl flex flex-col md:flex-row w-full max-w-[850px] h-[520px] max-h-[calc(100vh-50px)] overflow-hidden border border-slate-100" id="mainCard">
         
-        <!-- Left Panel: Mascot Huddle Illustration (Centered & Always in View) -->
-        <div class="stage-box w-full md:w-1/2 h-[220px] sm:h-[260px] md:h-auto min-h-[220px] md:min-h-[500px]" id="stage">
+        <!-- Left Panel: 3D Living Mascot Stage -->
+        <div class="stage-box w-full md:w-1/2 h-full p-2.5" id="stage">
             
-            <div class="huddle-container">
+            <!-- 3D Mascot Interactive Canvas with Parallax Physics -->
+            <div class="mascot-3d-card breathe-motion" id="mascotCard">
                 
-                <!-- 1. PURPLE MONSTER (Back Center-Left) -->
-                <div class="monster monster-purple">
-                    <div class="flip-wrapper">
-                        <!-- Front Face -->
-                        <div class="flip-face flip-front">
-                            <svg viewBox="0 0 86 138" width="86" height="138" class="w-full h-full">
-                                <!-- Eyes (Two small dark dots) -->
-                                <circle cx="28" cy="46" r="3.5" fill="#181926" class="pupil" />
-                                <circle cx="58" cy="46" r="3.5" fill="#181926" class="pupil" />
-                                <!-- Mouth (Surprised 'o' mouth) -->
-                                <circle cx="43" cy="62" r="4" fill="#181926" />
-                            </svg>
-                        </div>
-                        <!-- Back Face (When shy/turned around) -->
-                        <div class="flip-face flip-back flex flex-col items-center justify-center">
-                            <div class="w-8 h-1 bg-[#3A29B0] rounded-full opacity-60"></div>
-                        </div>
-                    </div>
+                <!-- 1. AUTHENTIC 3D RENDER LAYERS (Directly from User's Design Sheet!) -->
+                <!-- A: Default / Hero Front Pose -->
+                <img src="/cows.jpg" alt="Default Hero Front" class="pose-layer active" id="layerHero" />
+                
+                <!-- B: Thinking Pose (User typing email) -->
+                <img src="/assets/pose_thinking.jpg" alt="Thinking Pose" class="pose-layer" id="layerThinking" />
+                
+                <!-- C: Backside Turnaround (User typing password - cows turn their backs!) -->
+                <img src="/assets/pose_backs.jpg" alt="Backside Pose" class="pose-layer" id="layerBacks" />
+                
+                <!-- D: Excited Pose -->
+                <img src="/assets/pose_excited.jpg" alt="Excited Pose" class="pose-layer" id="layerExcited" />
+                
+                <!-- E: Sad / Crying Pose (Password error / multiple failed attempts) -->
+                <img src="/assets/pose_sad.jpg" alt="Sad / Crying Pose" class="pose-layer" id="layerSad" />
+                
+                <!-- F: Celebrate Pose (Successful login!) -->
+                <img src="/assets/pose_celebrate.jpg" alt="Celebrate Pose" class="pose-layer" id="layerCelebrate" />
+
+                <!-- 2. Dynamic Specular Light Sheen (Moves over 3D vinyl surface with mouse) -->
+                <div class="light-sheen" id="lightSheen"></div>
+
+                <!-- 3. Interactive Floating Speech Bubbles (Hover & Click Bounce) -->
+                <div class="speech-bubble-hotspot bubble-float-1" id="hotspotFb" style="top: 18%; left: 16%; width: 14%; aspect-ratio: 1;" title="Facebook Like 👍"></div>
+                <div class="speech-bubble-hotspot bubble-float-2" id="hotspotWa" style="top: 7%; left: 63%; width: 14%; aspect-ratio: 1;" title="WhatsApp Call 📞"></div>
+                <div class="speech-bubble-hotspot bubble-float-3" id="hotspotIg" style="top: 30%; left: 78%; width: 14%; aspect-ratio: 1;" title="Instagram Heart ❤️"></div>
+
+                <!-- 4. Privacy Badge when Backs are Turned -->
+                <div class="privacy-badge" id="privacyBadge">
+                    <span>🙈</span>
+                    <span>Backs turned! Password is safe!</span>
                 </div>
 
-                <!-- 2. DARK MONSTER (Center-Right Pill) -->
-                <div class="monster monster-dark">
-                    <svg viewBox="0 0 58 105" width="58" height="105" class="w-full h-full">
-                        <!-- Left Big Eye -->
-                        <circle cx="20" cy="36" r="8" fill="#FFFFFF" />
-                        <circle cx="20" cy="36" r="3.5" fill="#181926" class="pupil" />
-                        <!-- Right Big Eye -->
-                        <circle cx="39" cy="36" r="8" fill="#FFFFFF" />
-                        <circle cx="39" cy="36" r="3.5" fill="#181926" class="pupil" />
-                    </svg>
-                </div>
+            </div>
 
-                <!-- 3. ORANGE MONSTER (Front-Left Dome) -->
-                <div class="monster monster-orange">
-                    <svg viewBox="0 0 152 84" width="152" height="84" class="w-full h-full">
-                        <!-- Eyes (Two beady dark dots) -->
-                        <circle cx="48" cy="42" r="4.5" fill="#181926" class="pupil" />
-                        <circle cx="94" cy="42" r="4.5" fill="#181926" class="pupil" />
-                        <!-- Smile Crescent Mouth -->
-                        <path d="M 64 52 Q 71 63 78 52 Z" fill="#181926" />
-                    </svg>
-                </div>
+            <!-- Model Sheet Pose Selector Toolbar (Allows live preview of all design poses!) -->
+            <div class="flex items-center flex-wrap justify-center gap-1 mt-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full border border-slate-200/90 shadow-sm z-20">
+                <span class="text-[9px] font-bold text-slate-400 pl-1 uppercase">Poses:</span>
+                <button type="button" class="pose-btn active" data-pose="hero">✨ Front</button>
+                <button type="button" class="pose-btn" data-pose="thinking">🤔 Thinking</button>
+                <button type="button" class="pose-btn" data-pose="backs">🙈 Backside</button>
+                <button type="button" class="pose-btn" data-pose="excited">🤩 Excited</button>
+                <button type="button" class="pose-btn" data-pose="sad">😢 Sad / Error</button>
+                <button type="button" class="pose-btn" data-pose="celebrate">🎉 Celebrate</button>
+            </div>
 
-                <!-- 4. YELLOW MONSTER (Front-Right Arch) -->
-                <div class="monster monster-yellow">
-                    <svg viewBox="0 0 72 82" width="72" height="82" class="w-full h-full">
-                        <!-- Eye (Small dot) -->
-                        <circle cx="48" cy="30" r="3.5" fill="#181926" class="pupil" />
-                        <!-- Straight Quirky Mouth Line (Sticking slightly out) -->
-                        <path d="M 38 46 L 72 46" stroke="#181926" stroke-width="4.5" stroke-linecap="round" />
-                    </svg>
-                </div>
-
+            <!-- Live Situation Status Pill -->
+            <div class="mt-1 px-3 py-0.5 bg-white/70 backdrop-blur-sm rounded-full text-[10px] font-semibold text-slate-600 flex items-center gap-1.5" id="statusPill">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="statusText">Mascots are happily watching you! ✨</span>
             </div>
 
         </div>
 
-        <!-- Right Panel: Login Form -->
-        <div class="w-full md:w-1/2 p-6 sm:p-8 md:p-12 flex flex-col justify-center bg-white">
+        <!-- Right Panel: Login Form (100% viewport fit, zero scroll) -->
+        <div class="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-center bg-white">
             
-            <div class="mb-6">
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-1.5">Welcome back</h2>
-                <p class="text-slate-500 text-sm">Please enter your details.</p>
+            <div class="mb-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">Welcome back!</h2>
+                <p class="text-slate-500 text-xs">Sign in with social accounts or your email.</p>
             </div>
 
-            <form id="login-form" class="space-y-4">
+            <!-- Social Quick Login Buttons (Matching Facebook, WhatsApp, Instagram!) -->
+            <div class="grid grid-cols-3 gap-2 mb-3">
+                <!-- Facebook -->
+                <button type="button" class="social-pill hover:bg-blue-50" id="btnSocialFb" title="Sign in with Facebook">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                </button>
+                <!-- WhatsApp -->
+                <button type="button" class="social-pill hover:bg-emerald-50" id="btnSocialWa" title="Sign in with WhatsApp">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366">
+                        <path d="M12.031 0C5.385 0 0 5.385 0 12.031c0 2.123.554 4.185 1.608 6.01L.055 24l6.155-1.615a11.977 11.977 0 0 0 5.821 1.506h.005c6.646 0 12.031-5.385 12.031-12.031 0-3.215-1.252-6.238-3.528-8.514C18.269 1.07 15.246 0 12.031 0zm-.005 21.885c-1.802 0-3.568-.484-5.111-1.401l-.367-.218-3.799.996 1.014-3.704-.239-.38a9.946 9.946 0 0 1-1.528-5.147c0-5.513 4.487-10 10.005-10 2.67 0 5.182 1.041 7.071 2.93 1.889 1.889 2.929 4.401 2.929 7.071 0 5.513-4.487 10-10.005 10z"/>
+                    </svg>
+                </button>
+                <!-- Instagram -->
+                <button type="button" class="social-pill hover:bg-pink-50" id="btnSocialIg" title="Sign in with Instagram">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <radialGradient id="igIconGrad" r="150%" cx="30%" cy="107%">
+                            <stop stop-color="#fdf497" offset="0%" />
+                            <stop stop-color="#fd5949" offset="45%" />
+                            <stop stop-color="#d6249f" offset="60%" />
+                            <stop stop-color="#285AEB" offset="90%" />
+                        </radialGradient>
+                        <path fill="url(#igIconGrad)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="relative flex items-center py-0.5 mb-2">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink-0 mx-2 text-slate-400 text-[10px] uppercase font-bold">Or Email</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <form id="login-form" class="space-y-2.5" onsubmit="event.preventDefault();">
                 
                 <!-- Email Input -->
                 <div class="space-y-1">
-                    <label for="email" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Email</label>
+                    <label for="email" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Email Address</label>
                     <input type="email" id="email" 
-                        class="input-field w-full px-3.5 py-2.5 sm:py-3 rounded-xl border border-slate-200 outline-none text-slate-800 text-sm bg-white" 
+                        class="input-field w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-slate-800 text-xs sm:text-sm bg-white" 
                         placeholder="you@example.com" required autocomplete="off">
                 </div>
 
                 <!-- Password Input -->
                 <div class="space-y-1">
-                    <label for="password" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Password</label>
+                    <label for="password" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Password</label>
                     <input type="password" id="password" 
-                        class="input-field w-full px-3.5 py-2.5 sm:py-3 rounded-xl border border-slate-200 outline-none text-slate-800 text-sm bg-white" 
+                        class="input-field w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-slate-800 text-xs sm:text-sm bg-white" 
                         placeholder="••••••••" required>
                 </div>
 
                 <!-- Actions -->
-                <div class="flex items-center justify-between pt-1">
-                    <label class="flex items-center space-x-2 cursor-pointer group">
-                        <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                        <span class="text-xs sm:text-sm text-slate-600 group-hover:text-slate-800 transition-colors">Remember for 30 days</span>
+                <div class="flex items-center justify-between pt-0.5">
+                    <label class="flex items-center space-x-1.5 cursor-pointer group">
+                        <input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                        <span class="text-[11px] text-slate-600 group-hover:text-slate-800 transition-colors">Remember for 30 days</span>
                     </label>
-                    <a href="#" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors" id="forgotLink">Forgot password?</a>
+                    <a href="#" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition-colors" id="forgotLink">Forgot password?</a>
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" id="submitBtn" class="w-full bg-[#181926] hover:bg-slate-900 text-white font-semibold py-3 sm:py-3.5 rounded-xl transition-all shadow-md shadow-slate-900/10 mt-3 active:scale-[0.99] text-sm sm:text-base">
+                <button type="submit" id="submitBtn" class="w-full bg-[#181926] hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg transition-all shadow-md shadow-slate-900/10 mt-1 active:scale-[0.99] text-xs sm:text-sm">
                     Log in
-                </button>
-
-                <!-- Divider -->
-                <div class="relative flex items-center py-1">
-                    <div class="flex-grow border-t border-slate-200"></div>
-                    <span class="flex-shrink-0 mx-3 text-slate-400 text-xs uppercase font-semibold">Or</span>
-                    <div class="flex-grow border-t border-slate-200"></div>
-                </div>
-
-                <!-- Google Button -->
-                <button type="button" id="googleBtn" class="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 sm:py-3 rounded-xl transition-all flex items-center justify-center space-x-2 text-sm shadow-sm active:scale-[0.99]">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M23.7449 12.27C23.7449 11.48 23.6749 10.73 23.5549 10H12.2148V14.51H18.7248C18.4348 15.99 17.5848 17.24 16.3248 18.09V21.09H20.1848C22.4748 18.98 23.7449 15.9 23.7449 12.27Z" fill="#4285F4"/>
-                        <path d="M12.2148 24C15.4548 24 18.1648 22.92 20.1848 21.09L16.3248 18.09C15.2448 18.81 13.8448 19.25 12.2148 19.25C9.07484 19.25 6.41484 17.13 5.45484 14.29H1.48486V17.37C3.45486 21.3 7.50484 24 12.2148 24Z" fill="#34A853"/>
-                        <path d="M5.45484 14.29C5.19484 13.57 5.05484 12.8 5.05484 12C5.05484 11.2 5.19484 10.43 5.45484 9.71V6.63H1.48486C0.674863 8.24 0.214844 10.06 0.214844 12C0.214844 13.94 0.674863 15.76 1.48486 17.37L5.45484 14.29Z" fill="#FBBC05"/>
-                        <path d="M12.2148 4.75C13.9748 4.75 15.5648 5.36 16.8048 6.54L20.2648 3.08C18.1548 1.12 15.4548 0 12.2148 0C7.50484 0 3.45486 2.7 1.48486 6.63L5.45484 9.71C6.41484 6.87 9.07484 4.75 12.2148 4.75Z" fill="#EA4335"/>
-                    </svg>
-                    <span>Log in with Google</span>
                 </button>
             </form>
 
-            <p class="text-center text-xs sm:text-sm text-slate-500 mt-6">
-                Don't have an account? <a href="#" class="font-semibold text-indigo-600 hover:underline">Sign up</a>
+            <p class="text-center text-[11px] text-slate-500 mt-2.5">
+                Don't have an account? <a href="#" class="font-semibold text-indigo-600 hover:underline">Sign up free</a>
             </p>
 
         </div>
@@ -357,72 +415,190 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const stage = document.getElementById('stage');
+            const mascotCard = document.getElementById('mascotCard');
+            const lightSheen = document.getElementById('lightSheen');
             const emailInput = document.getElementById('email');
             const passwordInput = document.getElementById('password');
-            const pupils = document.querySelectorAll('.pupil');
             const form = document.getElementById('login-form');
-            const submitBtn = document.getElementById('submitBtn');
+            const mainCard = document.getElementById('mainCard');
+            const statusText = document.getElementById('statusText');
+            const privacyBadge = document.getElementById('privacyBadge');
+            const poseBtns = document.querySelectorAll('.pose-btn');
 
-            // --- ANIMATION 1: Eye Tracking on Email Input ---
-            emailInput.addEventListener('input', (e) => {
-                const textLength = e.target.value.length;
-                
-                // Maximum pixel movement for pupils
-                const maxMove = 6;
-                let ratio = Math.min(textLength / 22, 1);
-                
-                // Calculate X movement
-                let moveX = (ratio * (maxMove * 2)) - maxMove;
-                let moveY = 1.5; // Slight downward look towards the input
+            let currentPose = 'hero';
+            let passwordFailCount = 0;
 
-                if (textLength === 0) {
-                    moveX = 0;
-                    moveY = 0;
+            const layers = {
+                hero: document.getElementById('layerHero'),
+                thinking: document.getElementById('layerThinking'),
+                backs: document.getElementById('layerBacks'),
+                excited: document.getElementById('layerExcited'),
+                sad: document.getElementById('layerSad'),
+                celebrate: document.getElementById('layerCelebrate')
+            };
+
+            const statusMap = {
+                hero: 'Mascots are happily watching you! ✨',
+                thinking: '🤔 Mascots are thinking & curious about your account!',
+                backs: '🙈 Backs turned! We won\'t peek at your secret password!',
+                excited: '🤩 Excited! Ready to log in!',
+                sad: '😢 Oh no! Incorrect password! The cows are sad & crying...',
+                celebrate: '🎉 Hooray! Successful login! Mascots are celebrating!'
+            };
+
+            // --- FUNCTION TO SWITCH SCENARIOS SMOOTHLY ---
+            function setPose(poseName) {
+                currentPose = poseName;
+
+                // Update active toolbar button
+                poseBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.pose === poseName));
+
+                // Switch visible layer
+                Object.keys(layers).forEach(key => {
+                    if (layers[key]) {
+                        layers[key].classList.toggle('active', key === poseName);
+                    }
+                });
+
+                // Privacy badge for backside
+                if (privacyBadge) {
+                    privacyBadge.classList.toggle('show', poseName === 'backs');
                 }
 
-                pupils.forEach(pupil => {
-                    pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
-                });
+                // Update status text
+                if (statusText) {
+                    statusText.textContent = statusMap[poseName] || statusMap.hero;
+                }
+            }
+
+            // Toolbar click listener
+            poseBtns.forEach(btn => {
+                btn.addEventListener('click', () => setPose(btn.dataset.pose));
             });
 
-            // Ensure stage is normal when focusing on email
+            // --- 1. REAL 3D GYROSCOPE MOUSE TRACKING & VINYL LIGHT SHEEN ---
+            window.addEventListener('mousemove', (e) => {
+                const mouseX = e.clientX;
+                const mouseY = e.clientY;
+
+                const stageRect = stage.getBoundingClientRect();
+                const stageCenterX = stageRect.left + stageRect.width / 2;
+                const stageCenterY = stageRect.top + stageRect.height / 2;
+
+                const deltaX = (mouseX - stageCenterX) / (window.innerWidth / 2);
+                const deltaY = (mouseY - stageCenterY) / (window.innerHeight / 2);
+
+                const rotateY = deltaX * 13;
+                const rotateX = -deltaY * 11;
+
+                mascotCard.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                // Dynamic light highlight across the 3D surface
+                const cardRect = mascotCard.getBoundingClientRect();
+                const cardX = ((mouseX - cardRect.left) / cardRect.width) * 100;
+                const cardY = ((mouseY - cardRect.top) / cardRect.height) * 100;
+
+                lightSheen.style.background = `radial-gradient(circle at ${cardX.toFixed(1)}% ${cardY.toFixed(1)}%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 60%)`;
+            });
+
+            // --- 2. EMAIL INPUT TRACKING: Triggers 'Thinking' Pose from Model Sheet ---
             emailInput.addEventListener('focus', () => {
-                stage.classList.remove('shy');
+                setPose('thinking');
             });
 
-            // --- ANIMATION 2: Shy/Hide reaction on Password Focus ---
-            passwordInput.addEventListener('focus', () => {
-                stage.classList.add('shy');
-                
-                // Center pupils when hiding
-                pupils.forEach(pupil => {
-                    pupil.style.transform = `translate(0px, 0px)`;
-                });
-            });
-
-            // Revert state when clicking outside password field
-            passwordInput.addEventListener('blur', () => {
-                stage.classList.remove('shy');
-                
-                // Return eyes to text position if email has text
-                if (emailInput.value.length > 0 && document.activeElement !== emailInput) {
-                    emailInput.dispatchEvent(new Event('input'));
+            emailInput.addEventListener('input', () => {
+                if (emailInput.value.length > 0) {
+                    setPose('thinking');
                 }
             });
 
-            // Form Submit handler
+            emailInput.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (document.activeElement !== passwordInput && document.activeElement !== emailInput) {
+                        setPose('hero');
+                    }
+                }, 250);
+            });
+
+            // --- 3. PASSWORD INPUT: Triggers 'Backside' Turnaround (No Peeking!) ---
+            passwordInput.addEventListener('focus', () => {
+                if (passwordFailCount >= 2) {
+                    setPose('sad'); // If repeated errors: stay sad/crying
+                } else {
+                    setPose('backs'); // Turns around showing cute chubby back & tail!
+                }
+            });
+
+            passwordInput.addEventListener('input', () => {
+                if (passwordFailCount < 2) {
+                    setPose('backs');
+                }
+            });
+
+            passwordInput.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (document.activeElement !== passwordInput) {
+                        setPose(passwordFailCount > 0 ? 'sad' : 'hero');
+                    }
+                }, 250);
+            });
+
+            // --- 4. FORM SUBMIT: Handles Error (Sad/Crying) and Success (Celebrate!) ---
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                alert(`Welcome back! Successfully logged in as: ${emailInput.value}`);
+                passwordFailCount++;
+
+                if (passwordInput.value === 'wrong' || passwordInput.value.length < 6) {
+                    // ERROR: Shake Card & switch to Sad/Crying Pose from Model Sheet!
+                    setPose('sad');
+                    mainCard.classList.add('error-shake');
+                    setTimeout(() => mainCard.classList.remove('error-shake'), 500);
+
+                    alert(`⚠️ Incorrect credentials! (Attempt #${passwordFailCount})\nThe mascots are crying... 😢 Please check your password!`);
+                } else {
+                    // SUCCESS: Switch to Celebrate Pose with Confetti from Model Sheet!
+                    setPose('celebrate');
+                    alert(`🎉 Welcome back! Successfully signed in as ${emailInput.value}! The mascots are celebrating!`);
+                }
             });
 
-            document.getElementById('googleBtn').addEventListener('click', () => {
-                alert('Google authentication triggered (Demo)');
+            // --- 5. SOCIAL BUTTONS: Trigger 'Excited' Pose ---
+            ['btnSocialFb', 'btnSocialWa', 'btnSocialIg'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('mouseenter', () => setPose('excited'));
+                    btn.addEventListener('mouseleave', () => {
+                        if (document.activeElement !== passwordInput && document.activeElement !== emailInput) {
+                            setPose('hero');
+                        }
+                    });
+                    btn.addEventListener('click', () => {
+                        setPose('celebrate');
+                        alert(`Redirecting to ${btn.title}... (Demo)`);
+                    });
+                }
+            });
+
+            // Speech Bubbles Click
+            document.getElementById('hotspotFb').addEventListener('click', () => {
+                setPose('excited');
+                setTimeout(() => setPose('hero'), 800);
+            });
+
+            document.getElementById('hotspotWa').addEventListener('click', () => {
+                setPose('thinking');
+                setTimeout(() => setPose('hero'), 800);
+            });
+
+            document.getElementById('hotspotIg').addEventListener('click', () => {
+                setPose('celebrate');
+                setTimeout(() => setPose('hero'), 800);
             });
 
             document.getElementById('forgotLink').addEventListener('click', (e) => {
                 e.preventDefault();
-                alert('Password reset instructions sent (Demo)');
+                setPose('thinking');
+                alert('Password reset instructions sent to your email! (Demo)');
             });
         });
     </script>
